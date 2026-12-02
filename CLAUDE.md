@@ -15,7 +15,7 @@ Hands-on demo of **Argo Rollouts** progressive delivery on a local Minikube clus
 
 ```
 apps/                  # Application source code
-  scores-api/          # NBA Scores API (Flask, Python 3.12)
+  scores-api/          # NBA Scores API (Flask, Python 3.15)
   traffic-generator/   # Generates HTTP traffic for analysis
 k8s/                   # Base Kubernetes manifests (namespace, service, rollout)
 rollouts/              # Argo Rollouts strategies (canary, blue-green, analysis)

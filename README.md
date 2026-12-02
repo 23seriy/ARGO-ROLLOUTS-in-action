@@ -5,7 +5,7 @@ A hands-on project demonstrating **Argo Rollouts** progressive delivery on a loc
 ![Argo Rollouts](https://img.shields.io/badge/Argo_Rollouts-latest-EF7B4D?logo=argo&logoColor=white)
 ![Kubernetes](https://img.shields.io/badge/Kubernetes-1.31+-326CE5?logo=kubernetes&logoColor=white)
 ![Minikube](https://img.shields.io/badge/Minikube-local-F7B93E?logo=kubernetes&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.15-3776AB?logo=python&logoColor=white)
 
 > 📝 **Read the full walkthrough on Medium:** [Argo Rollouts in Action: Progressive Delivery with Canary, Blue-Green, and Automated Analysis on Your Laptop](https://medium.com/@sergeiolshanetski/argo-rollouts-in-action-progressive-delivery-with-canary-blue-green-and-automated-analysis-on-625f7fe9b61a)
 
