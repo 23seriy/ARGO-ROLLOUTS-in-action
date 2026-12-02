@@ -71,6 +71,8 @@ cd argo-rollouts-in-action
 - **Docker Desktop** running
 - ~6 GB RAM available for the Minikube cluster
 
+> **CI:** Pull requests that touch `apps/` run [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — it builds both images on Linux, smoke-tests the Scores API (`/health`, `/scores`, `/metrics`), and runs `shellcheck` + `yamllint`. Dependabot opens weekly `pip` and `docker` updates; major Python base-image bumps are intentionally left out because they can't be validated locally.
+
 ### Step 1: Install Tools
 
 ```bash
@@ -252,6 +254,9 @@ argo-rollouts-in-action/
 │   ├── blue-green.yaml               # Blue-green with manual promote
 │   ├── blue-green-auto.yaml          # Blue-green with auto-promote (60s)
 │   └── analysis-template.yaml        # AnalysisTemplate — success rate check
+├── .github/
+│   ├── dependabot.yml           # Weekly pip + Docker dependency updates
+│   └── workflows/ci.yml         # Builds both images, smoke-tests the API, lints
 ├── monitoring/
 │   └── prometheus-deployment.yaml     # Prometheus (metrics for AnalysisRuns)
 ├── scripts/                     # Automation scripts
