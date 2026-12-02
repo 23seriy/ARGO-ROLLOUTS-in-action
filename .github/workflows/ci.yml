@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - "apps/**"
+      - ".github/workflows/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build ${{ matrix.app }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app:
+          - scores-api
+          - traffic-generator
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build ${{ matrix.app }} image
+        uses: docker/build-push-action@v6
+        with:
+          context: apps/${{ matrix.app }}
+          build-args: |
+            APP_VERSION=v2
+          load: true
+          tags: ${{ matrix.app }}:ci
+          cache-from: type=gha,scope=${{ matrix.app }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.app }}
+
+      # Only scores-api serves the endpoints Prometheus scrapes; the traffic
+      # generator is validated by building it.
+      - name: Smoke test scores-api
+        if: matrix.app == 'scores-api'
+        run: |
+          docker run -d --rm --name scores-api-ci -e ERROR_RATE=0 -p 8080:8080 scores-api:ci
+          for _ in $(seq 1 30); do
+            curl -fsS http://localhost:8080/health && break
+            sleep 1
+          done
+          curl -fsS http://localhost:8080/health | grep -q '"status":"healthy"'
+          curl -fsS http://localhost:8080/scores | grep -q '"version":"v2"'
+          curl -fsS http://localhost:8080/scores | grep -q '"play_by_play"'
+          curl -fsS http://localhost:8080/metrics | grep -q 'scores_api_requests_total'
+
+      - name: Stop container
+        if: always() && matrix.app == 'scores-api'
+        run: docker stop scores-api-ci || true
+
+  lint:
+    name: Lint manifests and scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate YAML manifests
+        run: |
+          pipx run yamllint -d '{extends: default, rules: {line-length: disable, document-start: disable, truthy: disable}}' \
+            k8s monitoring rollouts .github/dependabot.yml
+
+      - name: ShellCheck
+        run: shellcheck scripts/*.sh
